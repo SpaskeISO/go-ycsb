@@ -40,9 +40,14 @@ func RenderTable(w io.Writer, headers []string, values [][]string) {
 		return
 	}
 	tb := tablewriter.NewWriter(w)
-	tb.SetHeader(headers)
-	tb.AppendBulk(values)
-	tb.Render()
+	tb.Header(headers)
+	if err := tb.Bulk(values); err != nil {
+		fmt.Fprintln(w, err)
+		return
+	}
+	if err := tb.Render(); err != nil {
+		fmt.Fprintln(w, err)
+	}
 }
 
 // RnederJson will combine the headers and values and print a json string
