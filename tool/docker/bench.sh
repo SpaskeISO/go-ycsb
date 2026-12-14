@@ -42,33 +42,11 @@ case ${DB} in
         SLEEPTIME=60
         DB="mysql"
         ;;
-    pg)
-        PROPS+=" -p pg.host=pg"
-        SLEEPTIME=30
-        ;;
-    tikv)
-        PROPS+=" -p tikv.pd=pd:2379 -p tikv.type=txn"
-        ;;
-    raw)
-        PROPS+=" -p tikv.pd=pd:2379 -p tikv.type=raw"
-        DB="tikv"
-        ;;
     tidb)
         PROPS+=" -p mysql.host=tidb -p mysql.port=4000"
         ;;
-    cockroach)
-        PROPS+=" -p pg.host=cockroach -p pg.port=26257"
-        ;;
     sqlite)
         PROPS+=" -p sqlite.db=/data/sqlite.db"
-        ;;
-    cassandra)
-        PROPS+=" -p cassandra.cluster=cassandra"
-        SLEEPTIME=30
-        ;;
-    scylla)
-        PROPS+=" -p cassandra.cluster=scylla"
-        SLEEPTIME=30
         ;;
     *)
     ;;

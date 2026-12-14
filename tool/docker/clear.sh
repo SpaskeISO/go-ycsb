@@ -1,5 +1,5 @@
 
-for db in pg cockroach mysql mysql8 tidb tikv
+for db in mysql mysql8 tidb
 do
     docker-compose -f ${db}.yml down --remove-orphans
 done

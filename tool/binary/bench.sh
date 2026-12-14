@@ -32,9 +32,6 @@ DBDATA=${DATA}/${DB}
 if [ ${DB} == 'rocksdb' ]; then 
     PROPS+=" -p rocksdb.dir=${DBDATA}"
     WORKLOADS="-P property/rocksdb"
-elif [ ${DB} == 'badger' ]; then 
-    PROPS+=" -p badger.dir=${DBDATA}"
-    WORKLOADS="-P property/badger"
 fi
 
 

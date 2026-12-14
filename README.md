@@ -43,7 +43,6 @@ make
 Notice:
 
 + Minimum supported go version is 1.16.
-+ To use FoundationDB, you must install [client](https://www.foundationdb.org/download/) library at first, now the supported version is 6.2.11.
 + To use RocksDB, you must follow [INSTALL](https://github.com/facebook/rocksdb/blob/master/INSTALL.md) to install RocksDB at first.
 
 ## Usage
@@ -85,22 +84,8 @@ Available Commands:
 ## Supported Database
 
 - MySQL / TiDB
-- TiKV
-- FoundationDB
-- Aerospike
-- Badger
-- Cassandra / ScyllaDB
-- Pegasus
-- PostgreSQL / CockroachDB / AlloyDB / Yugabyte
 - RocksDB
-- Spanner
 - Sqlite
-- MongoDB
-- Redis and Redis Cluster
-- BoltDB
-- etcd
-- DynamoDB
-- S3 (Amazon S3 / S3-compatible)
 
 ## Output configuration
 
@@ -133,68 +118,6 @@ Common configurations:
 |tidb.cluster_index|true|Whether to use cluster index, for TiDB only|
 |tidb.instances|""|Comma-seperated address list of tidb instances (eg: `tidb-0:4000,tidb-1:4000`)|
 
-
-### TiKV
-
-|field|default value|description|
-|-|-|-|
-|tikv.pd|"127.0.0.1:2379"|PD endpoints, seperated by comma|
-|tikv.type|"raw"|TiKV mode, "raw", "txn", or "coprocessor"|
-|tikv.conncount|128|gRPC connection count|
-|tikv.batchsize|128|Request batch size|
-|tikv.async_commit|true|Enalbe async commit or not|
-|tikv.one_pc|true|Enable one phase or not|
-|tikv.apiversion|"V1"|[api-version](https://docs.pingcap.com/tidb/stable/tikv-configuration-file#api-version-new-in-v610) of tikv server, "V1" or "V2"|
-
-### FoundationDB
-
-|field|default value|description|
-|-|-|-|
-|fdb.cluster|""|The cluster file used for FoundationDB, if not set, will use the [default](https://apple.github.io/foundationdb/administration.html#default-cluster-file)|
-|fdb.dbname|"DB"|The cluster database name|
-|fdb.apiversion|510|API version, now only 5.1 is supported|
-
-### PostgreSQL & CockroachDB & AlloyDB & Yugabyte
-
-|field|default value|description|
-|-|-|-|
-|pg.host|"127.0.0.1"|PostgreSQL Host|
-|pg.port|5432|PostgreSQL Port|
-|pg.user|"root"|PostgreSQL User|
-|pg.password||PostgreSQL Password|
-|pg.db|"test"|PostgreSQL Database|
-|pg.sslmode|"disable|PostgreSQL ssl mode|
-
-### Aerospike
-
-|field|default value|description|
-|-|-|-|
-|aerospike.host|"localhost"|The port of the Aerospike service|
-|aerospike.port|3000|The port of the Aerospike service|
-|aerospike.ns|"test"|The namespace to use|
-
-### Badger
-
-|field|default value|description|
-|-|-|-|
-|badger.dir|"/tmp/badger"|The directory to save data|
-|badger.valuedir|"/tmp/badger"|The directory to save value, if not set, use badger.dir|
-|badger.sync_writes|false|Sync all writes to disk|
-|badger.num_versions_to_keep|1|How many versions to keep per key|
-|badger.max_table_size|64MB|Each table (or file) is at most this size|
-|badger.level_size_multiplier|10|Equals SizeOf(Li+1)/SizeOf(Li)|
-|badger.max_levels|7|Maximum number of levels of compaction|
-|badger.value_threshold|32|If value size >= this threshold, only store value offsets in tree|
-|badger.num_memtables|5|Maximum number of tables to keep in memory, before stalling|
-|badger.num_level0_tables|5|Maximum number of Level 0 tables before we start compacting|
-|badger.num_level0_tables_stall|10|If we hit this number of Level 0 tables, we will stall until L0 is compacted away|
-|badger.level_one_size|256MB|Maximum total size for L1|
-|badger.value_log_file_size|1GB|Size of single value log file|
-|badger.value_log_max_entries|1000000|Max number of entries a value log file can hold (approximately). A value log file would be determined by the smaller of its file size and max entries|
-|badger.num_compactors|3|Number of compaction workers to run concurrently|
-|badger.do_not_compact|false|Stops LSM tree from compactions|
-|badger.table_loading_mode|options.LoadToRAM|How should LSM tree be accessed|
-|badger.value_log_loading_mode|options.MemoryMap|How should value log be accessed|
 
 ### RocksDB
 
@@ -231,13 +154,6 @@ Common configurations:
 |rocksdb.index_type|kBinarySearch|Sets the index type used for this table. __kBinarySearch__: A space efficient index block that is optimized for binary-search-based index. __kHashSearch__: The hash index, if enabled, will do the hash lookup when `Options.prefix_extractor` is provided. __kTwoLevelIndexSearch__: A two-level index implementation. Both levels are binary search indexes|
 |rocksdb.block_align|false|Enable/Disable align data blocks on lesser of page size and block size|
 
-### Spanner
-
-|field|default value|description|
-|-|-|-|
-|spanner.db|""|Spanner Database|
-|spanner.credentials|"~/.spanner/credentials.json"|Google application credentials for Spanner|
-
 ### Sqlite
 
 |field|default value|description|
@@ -246,109 +162,6 @@ Common configurations:
 |sqlite.mode|"rwc"|Open Mode: ro, rc, rwc, memory|
 |sqlite.journalmode|"DELETE"|Journal mode: DELETE, TRUNCSTE, PERSIST, MEMORY, WAL, OFF|
 |sqlite.cache|"Shared"|Cache: shared, private|
-
-### Cassandra
-
-|field|default value|description|
-|-|-|-|
-|cassandra.cluster|"127.0.0.1:9042"|Cassandra cluster|
-|cassandra.keyspace|"test"|Keyspace|
-|cassandra.connections|2|Number of connections per host|
-|cassandra.username|cassandra|Username|
-|cassandra.password|cassandra|Password|
-
-### MongoDB
-
-|field|default value|description|
-|-|-|-|
-|mongodb.url|"mongodb://127.0.0.1:27017"|MongoDB URI|
-|mongodb.tls_skip_verify|false|Enable/disable server ca certificate verification|
-|mongodb.tls_ca_file|""|Path to mongodb server ca certificate file|
-|mongodb.namespace|"ycsb.ycsb"|Namespace to use|
-|mongodb.authdb|"admin"|Authentication database|
-|mongodb.username|N/A|Username for authentication|
-|mongodb.password|N/A|Password for authentication|
-
-### Redis
-|field|default value|description|
-|-|-|-|
-|redis.datatype|hash|"hash", "string" or "json" ("json" requires [RedisJSON](https://redis.io/docs/stack/json/) available)|
-|redis.mode|single|"single" or "cluster"|
-|redis.network|tcp|"tcp" or "unix"|
-|redis.addr||Redis server address(es) in "host:port" form, can be semi-colon `;` separated in cluster mode|
-|redis.username||Redis server username|
-|redis.password||Redis server password|
-|redis.db|0|Redis server target db|
-|redis.max_redirects|0|The maximum number of retries before giving up (only for cluster mode)|
-|redis.read_only|false|Enables read-only commands on slave nodes (only for cluster mode)|
-|redis.route_by_latency|false|Allows routing read-only commands to the closest master or slave node (only for cluster mode)|
-|redis.route_randomly|false|Allows routing read-only commands to the random master or slave node (only for cluster mode)|
-|redis.max_retries||Max retries before giving up connection|
-|redis.min_retry_backoff|8ms|Minimum backoff between each retry|
-|redis.max_retry_backoff|512ms|Maximum backoff between each retry|
-|redis.dial_timeout|5s|Dial timeout for establishing new connection|
-|redis.read_timeout|3s|Timeout for socket reads|
-|redis.write_timeout|3s|Timeout for socket writes|
-|redis.pool_size|10|Maximum number of socket connections|
-|redis.min_idle_conns|0|Minimum number of idle connections|
-|redis.max_idle_conns|0|Maximum number of idle connections. If <= 0, connections are not closed due to a connection's idle time.|
-|redis.max_conn_age|0|Connection age at which client closes the connection|
-|redis.pool_timeout|4s|Amount of time client waits for connections are busy before returning an error|
-|redis.idle_timeout|5m|Amount of time after which client closes idle connections. Should be less than server timeout|
-|redis.idle_check_frequency|1m|Frequency of idle checks made by idle connections reaper. Deprecated in favour of redis.max_idle_conns|
-|redis.tls_ca||Path to CA file|
-|redis.tls_cert||Path to cert file|
-|redis.tls_key||Path to key file|
-|redis.tls_insecure_skip_verify|false|Controls whether a client verifies the server's certificate chain and host name|
-
-### BoltDB
-
-|field|default value|description|
-|-|-|-|
-|bolt.path|"/tmp/boltdb"|The database file path. If the file does not exists then it will be created automatically|
-|bolt.timeout|0|The amount of time to wait to obtain a file lock. When set to zero it will wait indefinitely. This option is only available on Darwin and Linux|
-|bolt.no_grow_sync|false|Sets DB.NoGrowSync flag before memory mapping the file|
-|bolt.read_only|false|Open the database in read-only mode|
-|bolt.mmap_flags|0|Set the DB.MmapFlags flag before memory mapping the file|
-|bolt.initial_mmap_size|0|The initial mmap size of the database in bytes. If <= 0, the initial map size is 0. If the size is smaller than the previous database, it takes no effect|
-
-### etcd
-
-|field|default value|description|
-|-|-|-|
-|etcd.endpoints|"localhost:2379"|The etcd endpoint(s), multiple endpoints can be passed separated by comma.|
-|etcd.dial_timeout|"2s"|The dial timeout duration passed into the client config.|
-|etcd.cert_file|""|When using secure etcd, this should point to the crt file.|
-|etcd.key_file|""|When using secure etcd, this should point to the pem file.|
-|etcd.cacert_file|""|When using secure etcd, this should point to the ca file.|
-|etcd.serializable_reads|false|Whether to use serializable reads.|
-
-### DynamoDB
-
-|field|default value|description|
-|-|-|-|
-|dynamodb.tablename|"ycsb"|The database tablename|
-|dynamodb.primarykey|"_key"|The table primary key fieldname|
-|dynamodb.rc.units|10|Read request units throughput|
-|dynamodb.wc.units|10|Write request units throughput|
-|dynamodb.ensure.clean.table|true|On load mode ensure that the table is clean at the begining. In case of true and if the table previously exists it will be deleted and recreated|
-|dynamodb.endpoint|""|Used endpoint for connection. If empty will use the default loaded configs|
-|dynamodb.region|""|Used region for connection ( should match endpoint ). If empty will use the default loaded configs|
-|dynamodb.consistent.reads|false|Reads on DynamoDB provide an eventually consistent read by default. If your benchmark/use-case requires a strongly consistent read, set this option to true|
-|dynamodb.delete.after.run.stage|false|Detele the database table after the run stage|
-
-### S3
-
-|field|default value|description|
-|-|-|-|
-|s3.bucket|"ycsb"|Bucket name to use for objects|
-|s3.region|"us-east-1"|AWS region (set to `auto` for LocalStack)|
-|s3.endpoint|""|Custom endpoint URL (e.g. `http://localhost:4566` for LocalStack). Leave empty to use AWS public endpoint|
-|s3.access_key|""|Access key (falls back to environment / profile)|
-|s3.secret_key|""|Secret key|
-|s3.use_path_style|false|Set `true` for LocalStack; forces path-style requests|
-|s3.update_overwrite|true|Set `false` for update to perform a read-modify-write operation|
-|s3.scan_keys_only|false|Set `true` to have scan return only the keys of the objects|
 
 ## TODO
 
