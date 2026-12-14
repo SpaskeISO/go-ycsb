@@ -100,7 +100,7 @@ func (w *worker) throttle(ctx context.Context, startTime time.Time) {
 	}
 
 	d := time.Duration(w.opsDone * w.targetOpsTickNs)
-	d = startTime.Add(d).Sub(time.Now())
+	d = time.Until(startTime.Add(d))
 	if d < 0 {
 		return
 	}
@@ -172,7 +172,6 @@ func (c *Client) Run(ctx context.Context) {
 	var wg sync.WaitGroup
 	threadCount := c.p.GetInt(prop.ThreadCount, 1)
 
-	wg.Add(threadCount)
 	measureCtx, measureCancel := context.WithCancel(ctx)
 	measureCh := make(chan struct{}, 1)
 	go func() {
@@ -205,17 +204,15 @@ func (c *Client) Run(ctx context.Context) {
 		}
 	}()
 
-	for i := 0; i < threadCount; i++ {
-		go func(threadId int) {
-			defer wg.Done()
-
+	for threadId := range threadCount {
+		wg.Go(func() {
 			w := newWorker(c.p, threadId, threadCount, c.workload, c.db)
 			ctx := c.workload.InitThread(ctx, threadId, threadCount)
 			ctx = c.db.InitThread(ctx, threadId, threadCount)
 			w.run(ctx)
 			c.db.CleanupThread(ctx)
 			c.workload.CleanupThread(ctx)
-		}(i)
+		})
 	}
 
 	wg.Wait()

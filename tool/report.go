@@ -16,7 +16,6 @@ package main
 import (
 	"bufio"
 	"fmt"
-	"io/ioutil"
 	"os"
 	"path"
 	"sort"
@@ -212,7 +211,7 @@ func main() {
 		logsPath = os.Args[1]
 	}
 
-	files, err := ioutil.ReadDir(logsPath)
+	files, err := os.ReadDir(logsPath)
 	if err != nil {
 		println(err.Error())
 		return

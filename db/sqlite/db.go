@@ -113,7 +113,7 @@ func (db *sqliteDB) createTable() error {
 	s := fmt.Sprintf("CREATE TABLE IF NOT EXISTS %s (YCSB_KEY VARCHAR(64) PRIMARY KEY", tableName)
 	buf.WriteString(s)
 
-	for i := int64(0); i < fieldCount; i++ {
+	for i := range fieldCount {
 		buf.WriteString(fmt.Sprintf(", FIELD%d VARCHAR(%d)", i, fieldLength))
 	}
 
@@ -167,7 +167,7 @@ func (db *sqliteDB) optimisticTx(ctx context.Context, f func(tx *sql.Tx) error) 
 	}
 }
 
-func (db *sqliteDB) doQueryRows(ctx context.Context, tx *sql.Tx, query string, count int, args ...interface{}) ([]map[string][]byte, error) {
+func (db *sqliteDB) doQueryRows(ctx context.Context, tx *sql.Tx, query string, count int, args ...any) ([]map[string][]byte, error) {
 	if db.verbose {
 		fmt.Printf("%s %v\n", query, args)
 	}
@@ -186,8 +186,8 @@ func (db *sqliteDB) doQueryRows(ctx context.Context, tx *sql.Tx, query string, c
 	vs := make([]map[string][]byte, 0, count)
 	for rows.Next() {
 		m := make(map[string][]byte, len(cols))
-		dest := make([]interface{}, len(cols))
-		for i := 0; i < len(cols); i++ {
+		dest := make([]any, len(cols))
+		for i := range cols {
 			v := new([]byte)
 			dest[i] = v
 		}
@@ -268,7 +268,7 @@ func (db *sqliteDB) doUpdate(ctx context.Context, tx *sql.Tx, table string, key 
 	buf.WriteString(" SET ")
 	firstField := true
 	pairs := util.NewFieldPairs(values)
-	args := make([]interface{}, 0, len(values)+1)
+	args := make([]any, 0, len(values)+1)
 	for _, p := range pairs {
 		if firstField {
 			firstField = false
@@ -295,7 +295,7 @@ func (db *sqliteDB) Update(ctx context.Context, table string, key string, values
 }
 
 func (db *sqliteDB) doInsert(ctx context.Context, tx *sql.Tx, table string, key string, values map[string][]byte) error {
-	args := make([]interface{}, 0, 1+len(values))
+	args := make([]any, 0, 1+len(values))
 	args = append(args, key)
 
 	buf := bytes.NewBuffer(db.bufPool.Get())
@@ -315,7 +315,7 @@ func (db *sqliteDB) doInsert(ctx context.Context, tx *sql.Tx, table string, key 
 	}
 	buf.WriteString(") VALUES (?")
 
-	for i := 0; i < len(pairs); i++ {
+	for range pairs {
 		buf.WriteString(" ,?")
 	}
 
@@ -344,7 +344,7 @@ func (db *sqliteDB) Delete(ctx context.Context, table string, key string) error 
 
 func (db *sqliteDB) BatchInsert(ctx context.Context, table string, keys []string, values []map[string][]byte) error {
 	return db.optimisticTx(ctx, func(tx *sql.Tx) error {
-		for i := 0; i < len(keys); i++ {
+		for i := range keys {
 			err := db.doInsert(ctx, tx, table, keys[i], values[i])
 			if err != nil {
 				return err
@@ -357,7 +357,7 @@ func (db *sqliteDB) BatchInsert(ctx context.Context, table string, keys []string
 func (db *sqliteDB) BatchRead(ctx context.Context, table string, keys []string, fields []string) ([]map[string][]byte, error) {
 	var output []map[string][]byte
 	err := db.optimisticTx(ctx, func(tx *sql.Tx) error {
-		for i := 0; i < len(keys); i++ {
+		for i := range keys {
 			res, err := db.doRead(ctx, tx, table, keys[i], fields)
 			if err != nil {
 				return err
@@ -371,7 +371,7 @@ func (db *sqliteDB) BatchRead(ctx context.Context, table string, keys []string, 
 
 func (db *sqliteDB) BatchUpdate(ctx context.Context, table string, keys []string, values []map[string][]byte) error {
 	return db.optimisticTx(ctx, func(tx *sql.Tx) error {
-		for i := 0; i < len(keys); i++ {
+		for i := range keys {
 			err := db.doUpdate(ctx, tx, table, keys[i], values[i])
 			if err != nil {
 				return err
@@ -383,7 +383,7 @@ func (db *sqliteDB) BatchUpdate(ctx context.Context, table string, keys []string
 
 func (db *sqliteDB) BatchDelete(ctx context.Context, table string, keys []string) error {
 	return db.optimisticTx(ctx, func(tx *sql.Tx) error {
-		for i := 0; i < len(keys); i++ {
+		for i := range keys {
 			err := db.doDelete(ctx, tx, table, keys[i])
 			if err != nil {
 				return err

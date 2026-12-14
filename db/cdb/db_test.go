@@ -15,7 +15,6 @@ package cdb
 
 import (
 	"bytes"
-	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -52,7 +51,7 @@ func testKey(i int) string {
 
 func testValues(i int) map[string][]byte {
 	values := make(map[string][]byte, testFieldCount)
-	for f := 0; f < testFieldCount; f++ {
+	for f := range testFieldCount {
 		values[fmt.Sprintf("field%d", f)] = []byte(fmt.Sprintf("value-%d-%d", i, f))
 	}
 	return values
@@ -70,9 +69,9 @@ func mustCreate(t *testing.T, p *properties.Properties) ycsb.DB {
 // load writes testRecords records to path and finalizes the file.
 func load(t *testing.T, path string, kv ...string) {
 	t.Helper()
-	ctx := context.Background()
+	ctx := t.Context()
 	db := mustCreate(t, newProps(path, false, kv...))
-	for i := 0; i < testRecords; i++ {
+	for i := range testRecords {
 		if err := db.Insert(ctx, testTable, testKey(i), testValues(i)); err != nil {
 			t.Fatalf("Insert %d: %v", i, err)
 		}
@@ -89,11 +88,11 @@ func TestLoadThenReadEveryKey(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "test.cdb")
 	load(t, path)
 
-	ctx := context.Background()
+	ctx := t.Context()
 	db := mustCreate(t, newProps(path, true))
 	defer db.Close()
 
-	for i := 0; i < testRecords; i++ {
+	for i := range testRecords {
 		got, err := db.Read(ctx, testTable, testKey(i), nil)
 		if err != nil {
 			t.Fatalf("Read %s: %v", testKey(i), err)
@@ -130,9 +129,9 @@ func TestConcurrentReads(t *testing.T) {
 
 	const threads = 8
 	errc := make(chan error, threads)
-	for th := 0; th < threads; th++ {
+	for th := range threads {
 		go func(th int) {
-			ctx := context.Background()
+			ctx := t.Context()
 			for i := th; i < testRecords; i += threads {
 				got, err := db.Read(ctx, testTable, testKey(i), nil)
 				if err != nil {
@@ -147,7 +146,7 @@ func TestConcurrentReads(t *testing.T) {
 			errc <- nil
 		}(th)
 	}
-	for th := 0; th < threads; th++ {
+	for range threads {
 		if err := <-errc; err != nil {
 			t.Error(err)
 		}
@@ -161,7 +160,7 @@ func TestReadMissingKey(t *testing.T) {
 	db := mustCreate(t, newProps(path, true))
 	defer db.Close()
 
-	_, err := db.Read(context.Background(), testTable, testKey(testRecords), nil)
+	_, err := db.Read(t.Context(), testTable, testKey(testRecords), nil)
 	if !errors.Is(err, cdb64.ErrNotFound) {
 		t.Fatalf("Read of missing key: got error %v, want cdb64.ErrNotFound", err)
 	}
@@ -171,7 +170,7 @@ func TestUnsupportedOperations(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "test.cdb")
 	load(t, path)
 
-	ctx := context.Background()
+	ctx := t.Context()
 	db := mustCreate(t, newProps(path, true))
 	defer db.Close()
 
@@ -218,7 +217,7 @@ func TestWriteModeReadIsRejected(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "test.cdb")
 	db := mustCreate(t, newProps(path, false))
 	defer db.Close()
-	if _, err := db.Read(context.Background(), testTable, testKey(0), nil); err == nil {
+	if _, err := db.Read(t.Context(), testTable, testKey(0), nil); err == nil {
 		t.Fatal("Read in write mode: got nil error")
 	}
 }
@@ -233,7 +232,7 @@ func TestDropData(t *testing.T) {
 	}
 
 	// With dropdata the file is replaced.
-	ctx := context.Background()
+	ctx := t.Context()
 	db := mustCreate(t, newProps(path, false, prop.DropData, "true"))
 	if err := db.Insert(ctx, testTable, "only", testValues(0)); err != nil {
 		t.Fatalf("Insert: %v", err)

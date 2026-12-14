@@ -28,7 +28,7 @@ func New(shardCount int) ConcurrentMap {
 	m := new(ConcurrentMap)
 	m.shardCount = shardCount
 	m.shards = make([]*ConcurrentMapShared, shardCount)
-	for i := 0; i < shardCount; i++ {
+	for i := range shardCount {
 		m.shards[i] = &ConcurrentMapShared{items: make(map[int]int64)}
 	}
 	return *m
@@ -220,14 +220,12 @@ func snapshot(m ConcurrentMap) (chans []chan Tuple) {
 // fanIn reads elements from channels `chans` into channel `out`
 func fanIn(chans []chan Tuple, out chan Tuple) {
 	wg := sync.WaitGroup{}
-	wg.Add(len(chans))
 	for _, ch := range chans {
-		go func(ch chan Tuple) {
+		wg.Go(func() {
 			for t := range ch {
 				out <- t
 			}
-			wg.Done()
-		}(ch)
+		})
 	}
 	wg.Wait()
 	close(out)
@@ -271,17 +269,15 @@ func (m ConcurrentMap) Keys() []int {
 	go func() {
 		// Foreach shard.
 		wg := sync.WaitGroup{}
-		wg.Add(m.shardCount)
 		for _, shard := range m.shards {
-			go func(shard *ConcurrentMapShared) {
+			wg.Go(func() {
 				// Foreach key, value pair.
 				shard.RLock()
 				for key := range shard.items {
 					ch <- key
 				}
 				shard.RUnlock()
-				wg.Done()
-			}(shard)
+			})
 		}
 		wg.Wait()
 		close(ch)
@@ -295,7 +291,7 @@ func (m ConcurrentMap) Keys() []int {
 	return keys
 }
 
-//Reviles ConcurrentMap "private" variables to json marshal.
+// Reviles ConcurrentMap "private" variables to json marshal.
 func (m ConcurrentMap) MarshalJSON() ([]byte, error) {
 	// Create a temporary map, which will hold all item spread across shards.
 	tmp := make(map[int]int64)

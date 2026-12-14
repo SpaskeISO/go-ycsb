@@ -15,6 +15,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"strconv"
@@ -169,8 +170,12 @@ func runShellInsertCommand(cmd *cobra.Command, args []string) {
 	values := make(map[string][]byte, len(args[1:]))
 
 	for _, arg := range args[1:] {
-		sep := strings.SplitN(arg, "=", 2)
-		values[sep[0]] = []byte(sep[1])
+		field, value, ok := strings.Cut(arg, "=")
+		if !ok {
+			fmt.Printf("bad field: `%s`, expected format `field=value`\n", arg)
+			return
+		}
+		values[field] = []byte(value)
 	}
 
 	if err := globalDB.Insert(shellContext, tableName, key, values); err != nil {
@@ -186,8 +191,12 @@ func runShellUpdateCommand(cmd *cobra.Command, args []string) {
 	values := make(map[string][]byte, len(args[1:]))
 
 	for _, arg := range args[1:] {
-		sep := strings.SplitN(arg, "=", 2)
-		values[sep[0]] = []byte(sep[1])
+		field, value, ok := strings.Cut(arg, "=")
+		if !ok {
+			fmt.Printf("bad field: `%s`, expected format `field=value`\n", arg)
+			return
+		}
+		values[field] = []byte(value)
 	}
 
 	if err := globalDB.Update(shellContext, tableName, key, values); err != nil {
@@ -231,9 +240,9 @@ func shellLoop() {
 	for {
 		line, err := l.Readline()
 		if err != nil {
-			if err == readline.ErrInterrupt {
+			if errors.Is(err, readline.ErrInterrupt) {
 				return
-			} else if err == io.EOF {
+			} else if errors.Is(err, io.EOF) {
 				return
 			}
 			continue

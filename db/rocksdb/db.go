@@ -18,6 +18,7 @@ package rocksdb
 import (
 	"context"
 	"fmt"
+	"maps"
 	"os"
 
 	"github.com/linxGnu/grocksdb"
@@ -224,9 +225,7 @@ func (db *rocksDB) Update(ctx context.Context, table string, key string, values 
 		return err
 	}
 
-	for field, value := range values {
-		m[field] = value
-	}
+	maps.Copy(m, values)
 
 	buf := db.bufPool.Get()
 	defer db.bufPool.Put(buf)
