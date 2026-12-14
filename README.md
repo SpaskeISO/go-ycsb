@@ -86,6 +86,7 @@ Available Commands:
 - MySQL / TiDB
 - RocksDB
 - Sqlite
+- CDB (CDB64 files, via [cdbgo](https://github.com/SpaskeISO/cdbgo))
 
 ## Output configuration
 
@@ -162,6 +163,24 @@ Common configurations:
 |sqlite.mode|"rwc"|Open Mode: ro, rc, rwc, memory|
 |sqlite.journalmode|"DELETE"|Journal mode: DELETE, TRUNCSTE, PERSIST, MEMORY, WAL, OFF|
 |sqlite.cache|"Shared"|Cache: shared, private|
+
+### CDB
+
+CDB64 files are written and read with [cdbgo](https://github.com/SpaskeISO/cdbgo) (`cdb64` package). A CDB file is immutable: `load` builds it and `run` only reads it. The driver picks its mode from `dotransactions`, which `load` sets to false and `run` sets to true.
+
+|field|default value|description|
+|-|-|-|
+|cdb.path|"/tmp/ycsb.cdb"|Path of the CDB64 file. `load` writes it to `<cdb.path>.tmp` and renames it onto `cdb.path` when the load finishes|
+
+- `load` (write mode) must run with one thread, because the CDB writer is not safe for concurrent use. With `threadcount` greater than 1 the driver refuses to start. Note that the go-ycsb default `threadcount` is 200, so pass `-p threadcount=1`.
+- `load` will not overwrite an existing `cdb.path` unless `dropdata=true`, because a CDB file cannot be appended to.
+- `run` (read mode) supports any number of threads. Only `Read` is supported: `Update`, `Insert`, `Delete` and `Scan` return a "not supported by CDB" error, so use read-only workloads such as `workloads/workloadc`. `dropdata=true` is refused in read mode.
+- A read of a key that is not in the file returns an error.
+
+```bash
+./bin/go-ycsb load cdb -P workloads/workloadc -p cdb.path=/tmp/ycsb.cdb -p threadcount=1 -p dropdata=true
+./bin/go-ycsb run cdb -P workloads/workloadc -p cdb.path=/tmp/ycsb.cdb -p threadcount=8
+```
 
 ## TODO
 

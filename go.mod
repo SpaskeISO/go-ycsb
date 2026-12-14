@@ -2,6 +2,7 @@ module github.com/pingcap/go-ycsb
 
 require (
 	github.com/HdrHistogram/hdrhistogram-go v1.4.0
+	github.com/SpaskeISO/cdbgo v1.1.0
 	github.com/chzyer/readline v1.5.1
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/linxGnu/grocksdb v1.11.1

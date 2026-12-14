@@ -46,6 +46,8 @@ import (
 	_ "github.com/pingcap/go-ycsb/db/rocksdb"
 	// Register sqlite database
 	_ "github.com/pingcap/go-ycsb/db/sqlite"
+	// Register CDB database
+	_ "github.com/pingcap/go-ycsb/db/cdb"
 )
 
 var (
@@ -161,7 +163,9 @@ func main() {
 
 	globalCancel()
 	if globalDB != nil {
-		globalDB.Close()
+		if err := globalDB.Close(); err != nil {
+			fmt.Fprintf(os.Stderr, "close db failed: %v\n", err)
+		}
 	}
 
 	if globalWorkload != nil {
